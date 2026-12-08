@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rounds POC</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f2ee; margin: 0; color: #1d1b2e; }
+    main { max-width: 390px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 22px; margin: 8px 0 16px; }
+    section { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    h2 { font-size: 15px; margin: 0 0 10px; }
+    button { background: #4519ab; color: #fff; border: 0; border-radius: 8px; padding: 10px 12px; margin: 4px 4px 4px 0; font-size: 14px; cursor: pointer; }
+    button.light { background: #ece8f6; color: #4519ab; }
+    select { padding: 8px; border-radius: 8px; font-size: 14px; }
+    .muted { color: #6b6880; font-size: 13px; }
+    .status { display: inline-block; background: #ffc4f7; border-radius: 99px; padding: 2px 10px; font-size: 13px; }
+    .reveal { background: #4519ab; color: #fff; }
+    #log { font-family: monospace; font-size: 12px; white-space: pre-wrap; color: #6b6880; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Rounds POC</h1>
+
+  <section>
+    <h2>Acting as</h2>
+    <select id="user">
+      <option value="u1">You</option>
+      <option value="u2">Lotte</option>
+      <option value="u3">Wout</option>
+      <option value="u4">Elise</option>
+      <option value="u5">Jens</option>
+    </select>
+    <p class="muted">Wallet: <span id="wallet">-</span> €</p>
+    <button class="light" onclick="topUp(20)">Top up 20 € (+2)</button>
+    <button class="light" onclick="topUp(50)">Top up 50 € (+5)</button>
+  </section>
+
+  <section>
+    <h2>Weekend Explorers <span class="status" id="status">-</span></h2>
+    <p class="muted" id="date"></p>
+    <p id="clue"></p>
+    <p class="muted" id="point"></p>
+    <p class="muted" id="people"></p>
+  </section>
+
+  <section>
+    <h2>1. Date proposal</h2>
+    <button onclick="vote('2026-12-19')">Yes to Sat 19 Dec</button>
+    <button class="light" onclick="vote('2026-12-20')">Yes to Sun 20 Dec</button>
+    <button class="light" onclick="everyoneSaysYes()">Everyone says yes to 19 Dec</button>
+  </section>
+
+  <section>
+    <h2>2. Approve and pay</h2>
+    <button onclick="pay()">Pay my share</button>
+    <button class="light" onclick="everyonePays()">Everyone pays</button>
+  </section>
+
+  <section>
+    <h2>3. Meetup day</h2>
+    <button onclick="checkinReal()">Check in with my location</button>
+    <button class="light" onclick="checkin(51.0359, 3.7108)">Simulate: at meeting point</button>
+    <button class="light" onclick="checkin(51.0543, 3.7174)">Simulate: 2 km away</button>
+    <br>
+    <button onclick="reveal()">Reveal activity</button>
+  </section>
+
+  <section id="result" hidden class="reveal">
+    <h2>Mystery activity</h2>
+    <p id="activity"></p>
+  </section>
+
+  <section>
+    <h2>Server answers</h2>
+    <div id="log"></div>
+  </section>
+</main>
+
+<script>
+  const names = { u1: "You", u2: "Lotte", u3: "Wout", u4: "Elise", u5: "Jens" };
+  const userSelect = document.getElementById("user");
+
+  async function api(method, path, body, user) {
+    const res = await fetch(path, {
+      method,
+      headers: { "content-type": "application/json", "x-user-id": user || userSelect.value },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await res.json();
+    document.getElementById("log").textContent = `${method} ${path} → ${res.status}\n` + JSON.stringify(data, null, 2);
+    return data;
+  }
+
+  async function refresh() {
+    const me = await fetch("/api/me", { headers: { "x-user-id": userSelect.value } }).then((r) => r.json());
+    document.getElementById("wallet").textContent = me.wallet;
+    const m = await fetch("/api/meetups/m1", { headers: { "x-user-id": userSelect.value } }).then((r) => r.json());
+    document.getElementById("status").textContent = m.status;
+    document.getElementById("date").textContent = m.date ? `Date: ${m.date} · ${m.pricePerPerson} € per person` : "Waiting for answers";
+    document.getElementById("clue").textContent = m.clue ? `Clue: ${m.clue}` : "";
+    document.getElementById("point").textContent = m.meetingPoint ? `Meeting point: ${m.meetingPoint.name}` : "";
+    document.getElementById("people").textContent = `Paid: ${m.paid.map((id) => names[id]).join(", ") || "nobody"} · At the point: ${m.checkins.map((id) => names[id]).join(", ") || "nobody"}`;
+    const box = document.getElementById("result");
+    box.hidden = !m.activity;
+    if (m.activity) document.getElementById("activity").textContent = `${m.activity.name}, ${m.activity.venue}. Booking code ${m.activity.bookingCode}`;
+  }
+
+  async function vote(date) { await api("POST", "/api/meetups/m1/votes", { date, answer: "yes" }); refresh(); }
+  async function everyoneSaysYes() {
+    for (const id of Object.keys(names)) await api("POST", "/api/meetups/m1/votes", { date: "2026-12-19", answer: "yes" }, id);
+    refresh();
+  }
+  async function topUp(amount) { await api("POST", "/api/wallet/topup", { amount }); refresh(); }
+  async function pay() { await api("POST", "/api/meetups/m1/pay"); refresh(); }
+  async function everyonePays() {
+    for (const id of Object.keys(names)) await api("POST", "/api/meetups/m1/pay", null, id);
+    refresh();
+  }
+  async function checkin(lat, lng) { await api("POST", "/api/meetups/m1/checkin", { lat, lng }); refresh(); }
+  function checkinReal() {
+    navigator.geolocation.getCurrentPosition(
+      (pos) => checkin(pos.coords.latitude, pos.coords.longitude),
+      () => alert("Location permission is needed")
+    );
+  }
+  async function reveal() { await api("POST", "/api/meetups/m1/reveal"); refresh(); }
+
+  userSelect.addEventListener("change", refresh);
+  refresh();
+</script>
+</body>
+</html>
