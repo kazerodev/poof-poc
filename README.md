@@ -24,7 +24,16 @@ npm install
 npm start
 ```
 
-Open http://localhost:3000. Pick a member at the top and try the buttons. To test the real GPS, open it on your phone on the same wifi (http://your-laptop-ip:3000) and use "Check in with my location".
+Open http://localhost:3000. Pick a member at the top and try the buttons.
+
+A quick way to see the whole flow:
+
+1. Click "Everyone says yes to 19 Dec". The meetup is approved and the clue shows up.
+2. As "You", click "Pay my share". It fails, because your wallet is empty. Top up 50 euro and click "Everyone pays".
+3. Pick each member and click "Simulate: at meeting point". Try "Reveal activity" before the last one checks in: the server tells you who is missing.
+4. When all 5 are checked in, "Reveal activity" shows the activity and the booking code.
+
+"Check in with my location" uses the real location of your laptop. Browsers only share the location on localhost or https, so it will not work if you open the page from your phone over wifi. For that, use the "Simulate" buttons, or the version in our Lovable prototype.
 
 Run the tests:
 
