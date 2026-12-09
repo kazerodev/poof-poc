@@ -154,5 +154,5 @@ export function distanceInMeters(lat1, lng1, lat2, lng2) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = process.env.PORT || 3000;
-  createApp().listen(port, () => console.log(`Rounds POC running on http://localhost:${port}`));
+  createApp().listen(port, () => console.log(`Poof POC running on http://localhost:${port}`));
 }

@@ -1,6 +1,6 @@
-# Rounds POC
+# Poof POC
 
-Proof of concept for Rounds, our FinalDP project. Rounds is an app for friend groups that want to meet more often. The group votes on a date, everyone pays their share, and the activity stays a secret until the whole group is at the meeting point.
+Proof of concept for Poof (working name: Rounds), our FinalDP project. Poof is an app for friend groups that want to meet more often. The group votes on a date, everyone pays their share, and the activity stays a secret until the whole group is at the meeting point.
 
 The hardest technical part of the idea is the end of that flow: the server has to check that every paid member is really at the meeting point before it shows the activity. This POC tests that part, plus the date vote and the wallet.
 
