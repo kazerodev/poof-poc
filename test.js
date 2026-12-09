@@ -31,7 +31,7 @@ test("full meetup day: vote, pay, check in, reveal", async () => {
 
   for (const id of everyone) r = await call(id, "POST", "/api/meetups/m1/votes", { date: "2026-12-19", answer: "yes" });
   assert.equal(r.body.status, "approved");
-  assert.equal(r.body.clue, "Bring clothes that can get a bit wet.");
+  assert.equal(r.body.clue, "Dress in comfortable shoes and bring a warm jacket.");
   assert.equal(r.body.activity, null);
 
   r = await call("u1", "POST", "/api/meetups/m1/pay");

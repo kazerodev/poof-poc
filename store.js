@@ -22,7 +22,7 @@ export function createStore() {
         name: "Night kayaking on the Leie",
         venue: "Kajak Gent, Coupure Links 1, 9000 Gent",
         pricePerPerson: 38,
-        clue: "Bring clothes that can get a bit wet.",
+        clue: "Dress in comfortable shoes and bring a warm jacket.",
         meetingPoint: { name: "Gent-Sint-Pieters station, main entrance", lat: 51.0359, lng: 3.7108 }
       }
     ],
